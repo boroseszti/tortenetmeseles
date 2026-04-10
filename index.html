@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Varázslatos Meseíró Kockák</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #Fdfbf7;
+            color: #4A4A4A;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #FFB7B2;
+            font-size: 2.5rem;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #9BA4B5;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .roll-all-btn {
+            background-color: #C7CEEA;
+            color: #555c7a;
+            font-size: 1.3rem;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 900;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            margin-bottom: 40px;
+        }
+
+        .roll-all-btn:hover {
+            background-color: #b5bdda;
+            transform: translateY(-2px);
+        }
+
+        .roll-all-btn:active {
+            transform: scale(0.95);
+        }
+
+        .dice-container {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .die-card {
+            background: white;
+            padding: 25px 15px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            text-align: center;
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .die-card.character { border: 4px solid #B5EAD7; background-color: #f4fbf8; }
+        .die-card.location { border: 4px solid #FFDAC1; background-color: #fffaf6; }
+        .die-card.conflict { border: 4px solid #FF9AA2; background-color: #fff5f6; }
+
+        /* --- 3D KOCKA CSS --- */
+        .scene {
+            width: 100px;
+            height: 100px;
+            perspective: 600px;
+            margin: 20px 0 30px 0;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(15deg);
+            transition: transform 0.5s ease-out;
+        }
+
+        .cube.spinning {
+            animation: spinCube 0.8s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+        }
+
+        /* Színek a kocka oldalaihoz kategóriánként */
+        .character .cube-face { border-color: #B5EAD7; color: #B5EAD7; background: #e8f7f1; }
+        .location .cube-face { border-color: #FFDAC1; color: #FFDAC1; background: #fff0e6; }
+        .conflict .cube-face { border-color: #FF9AA2; color: #FF9AA2; background: #ffe6e8; }
+
+        .cube-face-front  { transform: rotateY(  0deg) translateZ(50px); }
+        .cube-face-right  { transform: rotateY( 90deg) translateZ(50px); }
+        .cube-face-back   { transform: rotateY(180deg) translateZ(50px); }
+        .cube-face-left   { transform: rotateY(-90deg) translateZ(50px); }
+        .cube-face-top    { transform: rotateX( 90deg) translateZ(50px); }
+        .cube-face-bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+        @keyframes spinCube {
+            0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+            100% { transform: rotateX(360deg) rotateY(720deg) rotateZ(360deg); }
+        }
+        /* -------------------- */
+
+        h2 {
+            font-size: 1.5rem;
+            margin: 0 0 15px 0;
+            color: #6D6D6D;
+        }
+
+        button.roll-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+            width: 80%;
+        }
+
+        button.roll-btn:active { transform: scale(0.95); }
+        button.roll-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .btn-char { background-color: #B5EAD7; color: #4a6b5d; }
+        .btn-loc { background-color: #FFDAC1; color: #7a5c43; }
+        .btn-conf { background-color: #FF9AA2; color: #7a3a3f; }
+
+        button:hover.btn-char:not(:disabled) { background-color: #9fd6c2; }
+        button:hover.btn-loc:not(:disabled) { background-color: #ecc4a9; }
+        button:hover.btn-conf:not(:disabled) { background-color: #eb878f; }
+
+        .result {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4A4A4A;
+            transition: opacity 0.3s;
+        }
+
+        .workspace {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+            border: 4px solid #E2F0CB;
+        }
+
+        .workspace h3 {
+            color: #A3C9A8;
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px dashed #C7CEEA;
+            font-size: 1.2rem;
+            font-family: 'Nunito', sans-serif;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            color: #4A4A4A;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #FFB7B2;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ 3D Meseíró Kockák ✨</h1>
+    <p class="subtitle">Pörgesd meg a varázskockákat, és indulhat a kaland!</p>
+
+    <button class="roll-all-btn" onclick="rollAll()" id="btn-all">🎲 Mindhárom kocka pörgetése 🎲</button>
+
+    <div class="dice-container">
+        <div class="die-card character">
+            <h2>Szereplő</h2>
+            <div class="scene">
+                <div class="cube" id="cube-character">
+                    <div class="cube-face cube-face-front">🧙‍♂️</div>
+                    <div class="cube-face cube-face-back">🐉</div>
+                    <div class="cube-face cube-face-right">🐷</div>
+                    <div class="cube-face cube-face-left">🤖</div>
+                    <div class="cube-face cube-face-top">👻</div>
+                    <div class="cube-face cube-face-bottom">🧚‍♀️</div>
+                </div>
+            </div>
+            <button class="roll-btn btn-char" id="btn-character" onclick="rollDie('character')">Kocka pörgetése</button>
+            <div id="res-character" class="result">Kire vágysz a mesében?</div>
+        </div>
+
+        <div class="die-card location">
+            <h2>Helyszín</h2>
+            <div class="scene">
+                <div class="cube" id="cube-location">
+                    <div class="cube-face cube-face-front">🏰</div>
+                    <div class="cube-face cube-face-back">🌲</div>
+                    <div class="cube-face cube-face-right">☁️</div>
+                    <div class="cube-face cube-face-left">🪐</div>
+                    <div class="cube-face cube-face-top">🌊</div>
+                    <div class="cube-face cube-face-bottom">💎</div>
+                </div>
+            </div>
+            <button class="roll-btn btn-loc" id="btn-location" onclick="rollDie('location')">Kocka pörgetése</button>
+            <div id="res-location" class="result">Hol játszódjon?</div>
+        </div>
+
+        <div class="die-card conflict">
+            <h2>Konfliktus</h2>
+            <div class="scene">
+                <div class="cube" id="cube-conflict">
+                    <div class="cube-face cube-face-front">⚡</div>
+                    <div class="cube-face cube-face-back">🔍</div>
+                    <div class="cube-face cube-face-right">❄️</div>
+                    <div class="cube-face cube-face-left">🚪</div>
+                    <div class="cube-face cube-face-top">🚧</div>
+                    <div class="cube-face cube-face-bottom">🦁</div>
+                </div>
+            </div>
+            <button class="roll-btn btn-conf" id="btn-conflict" onclick="rollDie('conflict')">Kocka pörgetése</button>
+            <div id="res-conflict" class="result">Mi a nagy kaland?</div>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <h3>📝 Ide írhatjátok a közös mesét:</h3>
+        <textarea placeholder="Egyszer volt, hol nem volt..."></textarea>
+    </div>
+
+    <script>
+        const data = {
+            character: [
+                "Egy bátor kis sárkány, aki nem tud tüzet okádni 🐉",
+                "Egy kíváncsi űrhajós malac 🐷🚀",
+                "Egy varázslatos, beszélő fekete macska 🐈‍⬛",
+                "Egy barátságos, de nagyon ügyetlen robot 🤖",
+                "Egy jószívű erdei boszorkány 🧹",
+                "Egy láthatatlan kisfiú/kislány 👻",
+                "Egy kalóz, aki fél a víztől 🏴‍☠️",
+                "Egy okos tündér, aki mindig elveszti a pálcáját 🧚‍♀️",
+                "Egy álmos medvebocs, aki imádja a mézet 🐻",
+                "Egy szuperhős, akinek a nevetés a szuperereje 🦸‍♂️"
+            ],
+            location: [
+                "Egy bárányfelhők felett lebegő kastélyban ☁️",
+                "Egy titkos, világító kristálybarlangban 💎",
+                "Egy elvarázsolt erdőben, ahol a fák suttognak 🌲",
+                "Egy szigeten, ami csupa csokoládéból és cukorból épült 🍫",
+                "Egy elhagyatott űrállomáson a Marson 🪐",
+                "Egy éjszaka életre kelő vidámparkban 🎡",
+                "Egy barátságos óriás kabátzsebében 🧥",
+                "A tenger legmélyén, egy üvegből készült városban 🌊",
+                "Egy időgép belsejében, a dinoszauruszok korában 🦖",
+                "Egy varázsszőnyegen, ami épp a világ körül repül 🗺️"
+            ],
+            conflict: [
+                "Elveszett egy nagyon fontos, varázserejű tárgy! 🔍",
+                "Meg kell menteni egy bajba jutott új barátot! 🤝",
+                "Találnak egy rejtélyes kincses térképet! 🗺️",
+                "Az időjárás teljesen megbolondult, nyáron havazik! ❄️☀️",
+                "Valaki véletlenül elrontott egy varázslatot! 🎇",
+                "Kinyílt egy titkos ajtó, aminek zárva kellett volna maradnia! 🚪",
+                "Fel kell ébreszteniük az erdő alvó őrzőjét! 😴",
+                "A szereplők véletlenül testet cserélnek egymással! 🔄",
+                "Egy hatalmas akadály állja el a hazafelé vezető utat! 🚧",
+                "Le kell győzniük a saját legnagyobb félelmüket! 🦁"
+            ]
+        };
+
+        // Véletlenszerű végső forgatás (hogy megálljon egy random oldalon a vizuális kocka)
+        const finalRotations = [
+            "rotateX(0deg) rotateY(0deg)",     // Front
+            "rotateX(0deg) rotateY(180deg)",   // Back
+            "rotateX(0deg) rotateY(-90deg)",   // Right
+            "rotateX(0deg) rotateY(90deg)",    // Left
+            "rotateX(-90deg) rotateY(0deg)",   // Top
+            "rotateX(90deg) rotateY(0deg)"     // Bottom
+        ];
+
+        function rollDie(category) {
+            const cube = document.getElementById(`cube-${category}`);
+            const resultDiv = document.getElementById(`res-${category}`);
+            const btn = document.getElementById(`btn-${category}`);
+            
+            // Gomb letiltása pörgetés alatt
+            btn.disabled = true;
+            resultDiv.style.opacity = '0.3';
+            resultDiv.innerText = "Pörög a kocka...";
+
+            // Animáció indítása
+            cube.classList.add('spinning');
+            
+            // 1.5 másodperc múlva leállítjuk az animációt
+            setTimeout(() => {
+                cube.classList.remove('spinning');
+                
+                // Vizuális megállás egy véletlen oldalon
+                const randomVisualSide = Math.floor(Math.random() * finalRotations.length);
+                cube.style.transform = finalRotations[randomVisualSide];
+
+                // A tényleges 10-es lista eredménye
+                const randomChoice = Math.floor(Math.random() * 10);
+                resultDiv.innerText = data[category][randomChoice];
+                
+                resultDiv.style.opacity = '1';
+                btn.disabled = false;
+                
+                // Kis pattanó effekt a szövegen
+                resultDiv.style.transform = 'scale(1.1)';
+                setTimeout(() => resultDiv.style.transform = 'scale(1)', 200);
+
+            }, 1500);
+        }
+
+        function rollAll() {
+            const btnAll = document.getElementById('btn-all');
+            btnAll.disabled = true;
+            
+            rollDie('character');
+            rollDie('location');
+            rollDie('conflict');
+
+            setTimeout(() => {
+                btnAll.disabled = false;
+            }, 1600);
+        }
+    </script>
+</body>
+</html>
